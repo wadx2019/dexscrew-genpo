@@ -1,0 +1,30 @@
+task_name: ${task.name}
+experiment: ''
+
+num_envs: ''
+seed: 42
+
+physics_engine: 'physx'
+pipeline: 'gpu'
+sim_device: 'cuda:0'
+rl_device: 'cuda:0'
+graphics_device_id: 7
+
+num_threads: 4
+solver_type: 1
+num_subscenes: 0
+
+headless: false
+
+checkpoint: ''
+
+defaults:
+  - _self_
+  - task: XHandHoraScrewDriver
+  - train_rsl_rl: ${task}
+  - override hydra/job_logging: disabled
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .

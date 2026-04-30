@@ -1,0 +1,42 @@
+seed: ${..seed}
+
+policy:
+  actor_hidden_dims: [512, 256, 128]
+  critic_hidden_dims: [512, 256, 128]
+  activation: elu
+  init_noise_std: 1.0
+
+algorithm:
+  value_loss_coef: 4.0
+  use_clipped_value_loss: true
+  clip_param: 0.2
+  entropy_coef: 0.0
+  num_learning_epochs: 5
+  num_mini_batches: 6
+  learning_rate: 5e-3
+  schedule: adaptive
+  gamma: 0.99
+  lam: 0.95
+  desired_kl: 0.02
+  max_grad_norm: 1.0
+
+runner:
+  policy_class_name: ActorCritic
+  algorithm_class_name: PPO
+  num_steps_per_env: 12
+  max_iterations: 50000
+  save_interval: 500
+  experiment_name: dexscrew_rsl_rl
+  run_name: nutbolt
+  resume: false
+  load_run: -1
+  checkpoint: -1
+
+use_privileged_obs: true
+actor_obs_keys: [obs, priv_info, point_cloud_info]
+critic_obs_keys: [obs, priv_info, point_cloud_info]
+normalize_input: true
+normalize_priv: true
+normalize_point_cloud: true
+reward_scale: 0.01
+log_dir: outputs/rsl_rl/${task.name}

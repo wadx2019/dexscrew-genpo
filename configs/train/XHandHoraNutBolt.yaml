@@ -1,0 +1,92 @@
+seed: ${..seed}
+algo: PPO
+network:
+  mlp:
+    units: [512, 256, 128]
+  priv_mlp:
+    units: [256, 128, 8]
+  point_mlp:
+    units: [32, 32, 32]
+load_path: ${..checkpoint} # path to the checkpoint to load
+
+ppo:
+  output_name: 'debug'
+  normalize_input: True
+  normalize_value: True
+  normalize_priv: True
+  normalize_point_cloud: True
+  value_bootstrap: True
+  num_actors: ${...task.env.numEnvs}
+  gamma: 0.99
+  tau: 0.95
+  learning_rate: 5e-3
+  kl_threshold: 0.02
+  # PPO batch collection
+  horizon_length: 12
+  minibatch_size: 16384
+  mini_epochs: 5
+  # PPO loss setting
+  clip_value: True
+  critic_coef: 4
+  entropy_coef: 0.0
+  e_clip: 0.2
+  bounds_loss_coef: 0.0
+  # grad clipping
+  truncate_grads: True
+  grad_norm: 1.0
+  # snapshot setting
+  # in terms of agent steps (should consider multi-gpu)
+  save_best_after: 0
+  save_frequency: 500
+  max_agent_steps: 10000000000
+  # hora setting
+  priv_info: True
+  use_point_cloud_info: True
+  proprio_len: 30
+  proprio_dim: 24
+  proprio_adapt: False
+
+flow:
+  flow_num_steps: 5
+  mix_para: 0.95
+  time_dim: 64
+  time_hidden_dims: [256, 256]
+  compress_coef: 0.01
+  use_compress: True
+  use_entropy: True
+  entropy_coef: 0.0
+
+rsl_rl:
+  policy:
+    actor_hidden_dims: [1024, 512, 256]
+    critic_hidden_dims: [1024, 512, 256]
+    activation: elu
+    init_noise_std: 1.0
+  algorithm:
+    value_loss_coef: 4.0
+    use_clipped_value_loss: true
+    clip_param: 0.2
+    entropy_coef: 0.0
+    num_learning_epochs: 5
+    num_mini_batches: 6
+    learning_rate: 5e-3
+    schedule: adaptive
+    gamma: 0.99
+    lam: 0.95
+    desired_kl: 0.02
+    max_grad_norm: 1.0
+  runner:
+    policy_class_name: ActorCritic
+    algorithm_class_name: PPO
+    num_steps_per_env: 12
+    max_iterations: 5000
+    save_interval: 50
+    experiment_name: dexscrew_rsl_rl
+    run_name: nutbolt
+    resume: false
+    load_run: -1
+    checkpoint: -1
+  use_privileged_obs: true
+  actor_obs_keys: [obs, priv_info, point_cloud_info]
+  critic_obs_keys: [obs, priv_info, point_cloud_info]
+  log_dir: outputs/rsl_rl/${task.name}
